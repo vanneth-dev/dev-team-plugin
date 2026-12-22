@@ -12,7 +12,7 @@ Commit and rollback require explicit approval. Preserve unrelated work. A Git re
 
 ## Load the plugin
 
-**Antigravity** — For an existing checkout at `~/.gemini/config/plugins/dev-team`, start a new session. For a fresh remote installation use `agy plugin install https://github.com/vanneth-dev/dev-team-plugin`. Select `agy --agent dev-team-lead` for lead coordination.
+**Antigravity** — For an existing checkout at `~/.gemini/config/plugins/dev-team`, start a new session. For a fresh remote installation use `agy plugin install https://github.com/vanneth-dev/dev-team-plugin`. Select `agy --agent dev-team-lead` for read-only planning. Use the normal parent session for implementation and verification.
 
 **Claude Code** — From the checkout run `claude --plugin-dir .`, then use `/dev-team:feature-delivery` or `/dev-team:feature-rollback`. For a persistent install after publication, run these commands in Claude Code.
 
@@ -26,3 +26,7 @@ Commit and rollback require explicit approval. Preserve unrelated work. A Git re
 ## Verify locally
 
 Run `agy plugin validate . --strict`, `claude plugin validate . --strict` and `claude plugin validate .claude-plugin/marketplace.json --strict`. These validate packaging. They do not execute agent tasks.
+
+Run `npm install --ignore-scripts` in a trusted development checkout, then `npm test` with Node 26.15 or later. The tests use a DOM simulation, a loopback HTTP server with random credentials, and in-memory SQLite. No live keys or services are needed.
+
+The parent runs `node skills/feature-delivery/scripts/validate.cjs tsconfig.json src/features/search/index.ts` with the actual config and changed paths. Pass all affected files together per project. The script resolves TypeScript from its installation or a trusted `NODE_PATH`. For untrusted projects run a trusted external copy of the skill and compiler in isolation. Local node_modules can override NODE_PATH. The validator checks whole files, including existing comments. Review non-TypeScript code separately.

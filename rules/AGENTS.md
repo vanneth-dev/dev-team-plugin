@@ -6,7 +6,7 @@ Use feature-delivery for coding features and multi-file implementation work. Use
 
 - Follow user and repository conventions. Preserve behavior, data, permissions and existing work. Choose the simplest correct implementation and measure performance before adding complexity.
 - Reuse relevant local skills or integrations when available. Share checked facts instead of repeating searches. Refresh stale evidence when code, configuration or environment changes.
-- Organize by feature or domain. Keep public boundaries explicit, routes thin and shared dependencies acyclic. Separate UI, business logic, validation and persistence. Follow language conventions and strict types. Prefer clear names and explicit if/else over nested ternaries. Avoid unnecessary comments.
+- Organize by feature or domain. Keep public boundaries explicit, routes thin and shared dependencies acyclic. Separate UI, business logic, validation and persistence. Require TypeScript strict: true with no any. Use explicit if/else, zero generated code comments and only features/<name>/index.ts for cross-feature imports.
 - Bound queries, paginate lists, select needed fields and avoid N+1 reads. Parallelize only independent work within resource limits. Handle errors explicitly and keep diagnostics free of sensitive data.
 - Use `try/catch` or the language equivalent where errors can be handled. Never swallow failures. Roll back failed database transactions before reporting errors.
 

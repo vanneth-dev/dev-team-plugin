@@ -5,13 +5,13 @@ description: Plan, implement and verify a coding feature or multi-file change, t
 
 # Feature delivery
 
-The parent owns coordination and Git. Use registered role names (Claude plugin prefix `dev-team:`) when delegation is available and permitted. Otherwise perform the same steps inline. Specialists return to the parent without invoking this workflow again.
+The authorized parent owns coordination, commands, validation and Git. QA and Team Lead are read-only, even as primary. They return findings or a plan and never execute or delegate. Use registered role names (Claude plugin prefix `dev-team:`) when delegation is available and permitted. Otherwise perform the same steps inline. Specialists return to the parent without invoking this workflow again.
 
 ## Scope and contract
 
 - For review or QA only, go straight to verification and report without fixes or a commit offer. Handle tiny single-file changes inline with a focused check.
 - Read relevant repo rules, manifests, callers and tests once. Record initial `git status --short` and HEAD if available. Protect existing edits. Outside Git, skip Git steps and say so.
-- Have `dev-team-lead` (or the primary lead directly) map each requirement to an observable result, owner, exact paths and check. Lock applicable schema constraints, methods, paths, field types, nullability, auth, errors and UI states. Resolve material ambiguity before affected edits.
+- Have `dev-team-lead` map each requirement to an observable result, owner, exact paths and check. Lock applicable schema constraints, methods, paths, field types, nullability, auth, errors and UI states. Resolve material ambiguity before affected edits.
 - Share only relevant contracts, conventions, paths and checks. Use installed integrations only when needed. Never disclose secrets, install packages, deploy, push or perform destructive actions without authorization.
 
 ## Implementation
@@ -23,9 +23,11 @@ The parent owns coordination and Git. Use registered role names (Claude plugin p
 
 ## Verification
 
-Have `dev-qa` review the complete scoped changes including staged and new files. Match each criterion to a test or observed result. Cover success, invalid input, empty/error states and permissions where relevant. Never automate a browser unless explicitly requested. Distinguish static review from execution.
+Require zero comments in generated code, explicit if/else and cross-feature imports only through features/<name>/index.ts. Require TypeScript strict: true and no any. For each affected TS project the parent runs `node scripts/validate.cjs` (script relative to this skill) with the tsconfig path followed by every generated or edited TS/TSX file. Use a trusted TypeScript 5.8 compiler or compatible version on Node’s module path. For untrusted checkouts isolate checks and run the skill and compiler from a trusted external location. For other languages require equivalent repository checks or direct review. Review indirect type escapes and computed paths manually. Fail on violations, missing coverage or unavailable checks.
 
-Run relevant repo tests, typecheck, lint and build. Reuse evidence only for identical inputs, environment and command. Recheck affected behavior after integration or fixes. Report command, result and concise sanitized evidence. Mark skipped checks `not verified` with reason.
+Before review the parent runs relevant tests, typecheck, lint and build and supplies scoped changes and sanitized evidence, including for QA-only requests and small edits. Have `dev-qa` review the complete scoped changes including staged and new files. Match each criterion to a test or observed result. Cover success, invalid input, empty/error states and permissions where relevant. Never automate a browser unless explicitly requested. Distinguish static review from execution.
+
+Reuse evidence only for identical inputs, environment and command. Recheck affected behavior after integration or fixes. Report command, result and concise sanitized evidence. Mark skipped checks `not verified` with reason.
 
 - **FAIL** for a defect or missing required evidence. Route reproducible failures to the owning specialist, including database. Recheck after fixes, at most two repair rounds. Report blockers without committing.
 - **PASS** only when required checks and criteria are verified and no blocking findings remain.
