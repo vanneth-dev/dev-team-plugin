@@ -26,26 +26,26 @@ Works with **Antigravity**, **Claude Code**, **Codex**, and **Cursor**.
 
 ## Install
 
-Replace `<your-user>/dev-team-plugin` with your GitHub repo URL.
+Replace `vanneth-dev/dev-team-plugin` with your GitHub repo URL.
 
 ### 1. Antigravity (Global)
 ```bash
-agy plugin install https://github.com/<your-user>/dev-team-plugin
+agy plugin install https://github.com/vanneth-dev/dev-team-plugin
 ```
 Or clone directly into your global plugins folder:
 ```bash
-git clone https://github.com/<your-user>/dev-team-plugin ~/.gemini/config/plugins/dev-team
+git clone https://github.com/vanneth-dev/dev-team-plugin ~/.gemini/config/plugins/dev-team
 ```
 
 ### 2. Claude Code
 Inside Claude Code:
 ```text
-/plugin marketplace add <your-user>/dev-team-plugin
+/plugin marketplace add vanneth-dev/dev-team-plugin
 /plugin install dev-team
 ```
 Or manual global install:
 ```bash
-git clone https://github.com/<your-user>/dev-team-plugin /tmp/dev-team-plugin
+git clone https://github.com/vanneth-dev/dev-team-plugin /tmp/dev-team-plugin
 cp -R /tmp/dev-team-plugin/agents/* ~/.claude/agents/
 cp -R /tmp/dev-team-plugin/skills/* ~/.claude/skills/
 ```
@@ -53,7 +53,7 @@ cp -R /tmp/dev-team-plugin/skills/* ~/.claude/skills/
 ### 3. Codex / Cursor / Other Agents
 **Global (all projects):**
 ```bash
-git clone https://github.com/<your-user>/dev-team-plugin /tmp/dev-team-plugin
+git clone https://github.com/vanneth-dev/dev-team-plugin /tmp/dev-team-plugin
 mkdir -p ~/.agents/skills ~/.agents/rules
 cp -R /tmp/dev-team-plugin/skills/* ~/.agents/skills/
 cp /tmp/dev-team-plugin/rules/AGENTS.md ~/.agents/rules/dev-team.md

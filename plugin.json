@@ -2,6 +2,8 @@
   "name": "dev-team",
   "displayName": "Dev Team",
   "version": "1.0.0",
+  "author": "vanneth-dev",
+  "repository": "https://github.com/vanneth-dev/dev-team-plugin",
   "description": "Small dev-team agent workflow: Team Lead, Database Architect, Backend Dev, Frontend Dev, and QA/User Tester with clean feature-level Git commits for easy rollback.",
   "suggestedPrompts": [
     "Build a new feature using the dev team workflow",
