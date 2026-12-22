@@ -4,7 +4,9 @@ try {
   ts = require('typescript')
 } catch (error) {
   if (error.code !== 'MODULE_NOT_FOUND') throw error
-  console.error('TypeScript is required. Install the locked dependencies in a trusted checkout or set NODE_PATH to a trusted compiler directory.')
+  console.error(
+    'TypeScript is required. Install the locked dependencies in a trusted checkout or set NODE_PATH to a trusted compiler directory.',
+  )
   process.exit(2)
 }
 
@@ -22,23 +24,34 @@ function fail(message) {
 function diagnostic(error) {
   let location = config
   if (error.file && error.start !== undefined) {
-    location = error.file.fileName + ':' + (error.file.getLineAndCharacterOfPosition(error.start).line + 1)
+    location =
+      error.file.fileName + ':' + (error.file.getLineAndCharacterOfPosition(error.start).line + 1)
   }
   fail(location + ' TS' + error.code)
 }
 
-const project = ts.getParsedCommandLineOfConfigFile(path.resolve(config), {}, {
-  ...ts.sys,
-  onUnRecoverableConfigFileDiagnostic: diagnostic
-})
+const project = ts.getParsedCommandLineOfConfigFile(
+  path.resolve(config),
+  {},
+  {
+    ...ts.sys,
+    onUnRecoverableConfigFileDiagnostic: diagnostic,
+  },
+)
 if (!project) process.exit(1)
 project.errors.forEach(diagnostic)
 const options = project.options
 if (options.strict !== true) fail('Require strict: true')
 const strictFlags = [
-  'noImplicitAny', 'strictNullChecks', 'strictFunctionTypes', 'strictBindCallApply',
-  'strictPropertyInitialization', 'strictBuiltinIteratorReturn', 'noImplicitThis',
-  'useUnknownInCatchVariables', 'alwaysStrict'
+  'noImplicitAny',
+  'strictNullChecks',
+  'strictFunctionTypes',
+  'strictBindCallApply',
+  'strictPropertyInitialization',
+  'strictBuiltinIteratorReturn',
+  'noImplicitThis',
+  'useUnknownInCatchVariables',
+  'alwaysStrict',
 ]
 for (const flag of strictFlags) {
   if (options[flag] === false) fail('Disabled strict option: ' + flag)
@@ -46,12 +59,20 @@ for (const flag of strictFlags) {
 if (options.noCheck) fail('noCheck must be disabled')
 if (process.exitCode) process.exit(1)
 
-const program = ts.createProgram({ rootNames: project.fileNames, options, projectReferences: project.projectReferences })
+const program = ts.createProgram({
+  rootNames: project.fileNames,
+  options,
+  projectReferences: project.projectReferences,
+})
 const checker = program.getTypeChecker()
-const cache = ts.createModuleResolutionCache(process.cwd(), name => {
-  if (ts.sys.useCaseSensitiveFileNames) return name
-  return name.toLowerCase()
-}, options)
+const cache = ts.createModuleResolutionCache(
+  process.cwd(),
+  (name) => {
+    if (ts.sys.useCaseSensitiveFileNames) return name
+    return name.toLowerCase()
+  },
+  options,
+)
 program.getOptionsDiagnostics().forEach(diagnostic)
 program.getGlobalDiagnostics().forEach(diagnostic)
 
@@ -59,7 +80,7 @@ function feature(file) {
   return file.replaceAll('\\', '/').match(/^(.*\/features\/[^/]+)\//)?.[1]
 }
 
-const targets = new Set(files.map(name => path.resolve(name)))
+const targets = new Set(files.map((name) => path.resolve(name)))
 for (const file of targets) {
   const source = program.getSourceFile(file)
   if (!source || !/\.[cm]?tsx?$/.test(file)) {
@@ -79,13 +100,29 @@ for (const file of targets) {
       report(node.getStart(source), 'Unverifiable module path')
       return
     }
+    if (owner && /^axios(?:\/|$)/.test(specifier.text)) {
+      const clause = node.importClause
+      const bindings = clause?.namedBindings
+      const typeOnly =
+        clause?.isTypeOnly ||
+        node.isTypeOnly ||
+        ts.isImportTypeNode(node) ||
+        (!clause?.name &&
+          bindings &&
+          ts.isNamedImports(bindings) &&
+          bindings.elements.length &&
+          bindings.elements.every((element) => element.isTypeOnly))
+      if (!typeOnly) report(specifier.getStart(source), 'Use shared Axios clients')
+    }
     const declarations = checker.getSymbolAtLocation(specifier)?.declarations
     let resolved = declarations?.find(ts.isSourceFile)?.fileName
     if (!resolved) {
-      resolved = ts.resolveModuleName(specifier.text, file, options, ts.sys, cache).resolvedModule?.resolvedFileName
+      resolved = ts.resolveModuleName(specifier.text, file, options, ts.sys, cache).resolvedModule
+        ?.resolvedFileName
     }
     if (!resolved) {
-      if (!declarations?.some(ts.isModuleDeclaration)) report(specifier.getStart(source), 'Unresolved module')
+      if (!declarations?.some(ts.isModuleDeclaration))
+        report(specifier.getStart(source), 'Unresolved module')
       return
     }
     const target = resolved.replaceAll('\\', '/')
@@ -103,10 +140,18 @@ for (const file of targets) {
     }
     if (node.kind === ts.SyntaxKind.AnyKeyword) {
       report(node.getStart(source), 'Explicit any')
-    } else if ((ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) ||
-                ts.isCallExpression(node) || ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) ||
-                ts.isPropertyDeclaration(node) || ts.isAwaitExpression(node) || ts.isNonNullExpression(node)) &&
-               checker.getTypeAtLocation(node).flags & ts.TypeFlags.Any) {
+    } else if (
+      (ts.isVariableDeclaration(node) ||
+        ts.isParameter(node) ||
+        ts.isBindingElement(node) ||
+        ts.isCallExpression(node) ||
+        ts.isPropertyAccessExpression(node) ||
+        ts.isElementAccessExpression(node) ||
+        ts.isPropertyDeclaration(node) ||
+        ts.isAwaitExpression(node) ||
+        ts.isNonNullExpression(node)) &&
+      checker.getTypeAtLocation(node).flags & ts.TypeFlags.Any
+    ) {
       report(node.getStart(source), 'Inferred any')
     }
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
@@ -115,8 +160,11 @@ for (const file of targets) {
       checkImport(node.expression, node)
     } else if (ts.isImportTypeNode(node)) {
       checkImport(node.argument.literal, node)
-    } else if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-               (ts.isIdentifier(node.expression) && node.expression.text === 'require'))) {
+    } else if (
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+    ) {
       checkImport(node.arguments[0], node)
     }
     ts.forEachChild(node, visit)

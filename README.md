@@ -23,6 +23,14 @@ Commit and rollback require explicit approval. Preserve unrelated work. A Git re
 
 **Codex or Cursor** — Copy the two folders under `skills/` into the target project's `.agents/skills/` or your user `~/.agents/skills/`. Check for existing names before copying. This installs the workflows only. Invoke by name if automatic selection misses. To adopt the shared conventions, merge relevant sections of [the rules](rules/AGENTS.md) into the project's instructions.
 
+## Personal stack
+
+For a TypeScript feature, keep UI, hooks, services, types and utilities under its feature and export through index.ts. The delivery skill includes a [server-side Axios example](skills/feature-delivery/examples/shared/lib/api/clients.ts) tested with Axios 1.22.0. Reuse one set per trusted endpoint and session scope. Pass a live token reader. Rotate both server keys with `credentialApi.setCredentials`. Never forward user-supplied Axios options or serialize full errors. Public browser code should call a backend proxy for confidential operations.
+
+## Formatting
+
+Run `npm run format` to apply Prettier to code and JSON or `npm run format:check` to check without writing. For selected files use `npm exec --offline -- prettier --write tests/workflows.test.cjs`. The lint command includes the read-only format check.
+
 ## Verify locally
 
 Run `agy plugin validate . --strict`, `claude plugin validate . --strict` and `claude plugin validate .claude-plugin/marketplace.json --strict`. These validate packaging. They do not execute agent tasks.

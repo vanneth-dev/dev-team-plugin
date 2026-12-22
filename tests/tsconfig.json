@@ -7,5 +7,5 @@
     "moduleResolution": "bundler",
     "types": []
   },
-  "include": ["fixtures/**/*.ts"]
+  "include": ["fixtures/**/*.ts", "../skills/feature-delivery/examples/**/*.ts"]
 }

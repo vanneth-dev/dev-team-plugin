@@ -1,6 +1,6 @@
 {
   "name": "dev-team",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "license": "MIT",
   "description": "Coordinate feature planning, database, backend, frontend and QA work with approval-gated Git commits and rollback.",
   "author": {

@@ -1,4 +1,4 @@
-type Credentials = Readonly<{ clientId: string, clientSecret: string }>
+type Credentials = Readonly<{ clientId: string; clientSecret: string }>
 
 export function createClients(endpoint: string, readToken: () => string) {
   let credentials: Credentials | undefined
@@ -8,7 +8,7 @@ export function createClients(endpoint: string, readToken: () => string) {
       headers,
       redirect: 'error',
       credentials: 'omit',
-      cache: 'no-store'
+      cache: 'no-store',
     })
     return response.status
   }
@@ -17,7 +17,7 @@ export function createClients(endpoint: string, readToken: () => string) {
     publicApi: {
       get() {
         return get({})
-      }
+      },
     },
     credentialApi: {
       setCredentials({ clientId, clientSecret }: Credentials) {
@@ -28,16 +28,16 @@ export function createClients(endpoint: string, readToken: () => string) {
         if (!credentials) throw new Error('Credentials required')
         return get({
           'X-Client-Id': credentials.clientId,
-          'X-Client-Secret': credentials.clientSecret
+          'X-Client-Secret': credentials.clientSecret,
         })
-      }
+      },
     },
     authApi: {
       get() {
         const token = readToken()
         if (!token) throw new Error('Session required')
         return get({ Authorization: 'Bearer ' + token })
-      }
-    }
+      },
+    },
   }
 }
