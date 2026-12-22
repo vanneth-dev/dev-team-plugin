@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title">
+  <title id="title">Green and cyan code brackets with a pulse and diagonal slash</title>
+  <defs>
+    <linearGradient id="teal">
+      <stop stop-color="#14b884"/>
+      <stop offset="1" stop-color="#0bb1cd"/>
+    </linearGradient>
+    <linearGradient id="upper" href="#teal" x1="68%" y1="0%" x2="20%" y2="100%"/>
+    <linearGradient id="lower" href="#teal" x1="30%" y1="100%" x2="80%" y2="0%"/>
+  </defs>
+  <rect width="640" height="640" fill="#0b0f1a"/>
+  <g fill="url(#teal)">
+    <path d="M232.8 209.3 124.5 320 232.8 430.7V394.7L159.6 320 232.8 245.3Z"/>
+    <path d="M407.2 209.3 515.5 320 407.2 430.7V394.7L480.4 320 407.2 245.3Z"/>
+    <path fill="url(#upper)" d="M361.1 165.5H387.4L331.4 324 318.6 285.7Z"/>
+    <path fill="url(#lower)" d="M252.6 474.5H279L311.6 381.2 298.9 343.4Z"/>
+    <path d="M208.6 312.2H256.4L280.5 251.1A7.8 7.8 0 0 1 295.2 251.5L334.1 364.4 352.5 317.2Q354.5 312.2 359.8 312.2H397.3A26 26 0 0 0 397.3 327.8H365.1L340.9 389A7.8 7.8 0 0 1 326.2 388.6L287.4 275.7 269 322.8Q267 327.8 261.7 327.8H208.6Z"/>
+    <circle cx="422.1" cy="320" r="14"/>
+  </g>
+</svg>

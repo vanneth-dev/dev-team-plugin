@@ -25,14 +25,16 @@ test('strict project, comments, any and feature boundaries', t => {
   const base = { strict: true, paths: { '@/*': ['./*'] } }
   write('base.json', JSON.stringify({ compilerOptions: base }))
   write('tsconfig.json', JSON.stringify({ extends: './base.json' }))
+  write('runtime.d.ts', "declare module 'node:example' { export const size: number }")
   write('features/b/internal.ts', 'export const value = 2')
   write('features/b/index.ts', "export { value } from './internal'")
   write('features/a/internal.ts', 'export const count = 1')
   const valid = write('features/a/valid.ts', [
     "import { value } from '@/features/b'",
+    "import { size } from 'node:example'",
     "import { count } from './internal'",
     "export const url = 'https://example.org/*data*/'",
-    'export const sum = count + value'
+    'export const sum = count + value + size'
   ].join('\n'))
   function run(...files) {
     return spawnSync(process.execPath, [script, 'tsconfig.json', ...files], { cwd: dir, encoding: 'utf8' })
@@ -48,6 +50,9 @@ test('strict project, comments, any and feature boundaries', t => {
     ["import { value } from '../b/internal'", 'Cross-feature'],
     ["export type X = typeof import('../b/internal').value", 'Cross-feature'],
     ["export const load = () => import('../b/internal')", 'Cross-feature'],
+    ["import 'missing-side-effect'", 'Unresolved module'],
+    ["const target = '../b/internal'; export const lazy = import(target)", 'Unverifiable module path'],
+    ["export const x = true ? 1 : false ? 2 : 3", 'Nested ternary'],
     ['export function identity(x) { return x }', 'TS7006']
   ]
   const files = cases.map(([code], i) => write('features/a/bad' + i + '.ts', code))

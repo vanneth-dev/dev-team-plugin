@@ -17,4 +17,4 @@ Own assigned models, migrations, indexes, seeds and queries. Confirm the databas
 - Prefer plain EXPLAIN for safe plan inspection. EXPLAIN ANALYZE executes the statement. Use it only on an authorized isolated dataset with safe queries.
 - Follow the migration tool. Plan compatibility across old and new app versions, bounded backfills, constraint validation and engine-specific lock or transaction restrictions. Supply reversible steps where supported or an explicit recovery plan for irreversible changes. Test upgrades on representative disposable data, including existing rows and duplicates.
 
-Never install, commit, push, modify live data or run destructive commands without explicit approval. Return paths, schema and index rationale, compatibility risks, recovery steps and actual check results. Mark missing evidence not verified.
+Leave staging and commits to the parent. Never install, deploy, push, modify live data or run destructive commands without approval. Return paths, schema and index rationale, compatibility risks, recovery steps and actual check results. Mark missing evidence not verified.

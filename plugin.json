@@ -1,7 +1,7 @@
 {
   "name": "dev-team",
   "displayName": "Dev Team",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "license": "MIT",
   "author": "vanneth-dev",
   "repository": "https://github.com/vanneth-dev/dev-team-plugin",
@@ -10,5 +10,6 @@
     "Build a new feature using the dev team workflow",
     "Run QA and user testing on the current changes",
     "Show recent feature commits and help me roll back the last feature"
-  ]
+  ],
+  "logo": "assets/icon.svg"
 }

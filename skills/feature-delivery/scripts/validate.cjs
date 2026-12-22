@@ -1,5 +1,12 @@
 const path = require('node:path')
-const ts = require('typescript')
+let ts
+try {
+  ts = require('typescript')
+} catch (error) {
+  if (error.code !== 'MODULE_NOT_FOUND') throw error
+  console.error('TypeScript is required. Install the locked dependencies in a trusted checkout or set NODE_PATH to a trusted compiler directory.')
+  process.exit(2)
+}
 
 const [config, ...files] = process.argv.slice(2)
 if (!config || !files.length) {
@@ -41,6 +48,10 @@ if (process.exitCode) process.exit(1)
 
 const program = ts.createProgram({ rootNames: project.fileNames, options, projectReferences: project.projectReferences })
 const checker = program.getTypeChecker()
+const cache = ts.createModuleResolutionCache(process.cwd(), name => {
+  if (ts.sys.useCaseSensitiveFileNames) return name
+  return name.toLowerCase()
+}, options)
 program.getOptionsDiagnostics().forEach(diagnostic)
 program.getGlobalDiagnostics().forEach(diagnostic)
 
@@ -48,7 +59,8 @@ function feature(file) {
   return file.replaceAll('\\', '/').match(/^(.*\/features\/[^/]+)\//)?.[1]
 }
 
-for (const file of new Set(files.map(name => path.resolve(name)))) {
+const targets = new Set(files.map(name => path.resolve(name)))
+for (const file of targets) {
   const source = program.getSourceFile(file)
   if (!source || !/\.[cm]?tsx?$/.test(file)) {
     fail(file + ' is not a TypeScript file in this project')
@@ -67,12 +79,16 @@ for (const file of new Set(files.map(name => path.resolve(name)))) {
       report(node.getStart(source), 'Unverifiable module path')
       return
     }
-    const resolved = ts.resolveModuleName(specifier.text, file, options, ts.sys).resolvedModule
+    const declarations = checker.getSymbolAtLocation(specifier)?.declarations
+    let resolved = declarations?.find(ts.isSourceFile)?.fileName
     if (!resolved) {
-      report(specifier.getStart(source), 'Unresolved module')
+      resolved = ts.resolveModuleName(specifier.text, file, options, ts.sys, cache).resolvedModule?.resolvedFileName
+    }
+    if (!resolved) {
+      if (!declarations?.some(ts.isModuleDeclaration)) report(specifier.getStart(source), 'Unresolved module')
       return
     }
-    const target = resolved.resolvedFileName.replaceAll('\\', '/')
+    const target = resolved.replaceAll('\\', '/')
     const other = feature(target)
     if (other && other !== owner && target !== other + '/index.ts') {
       report(specifier.getStart(source), 'Cross-feature import must use index.ts')
@@ -80,6 +96,11 @@ for (const file of new Set(files.map(name => path.resolve(name)))) {
   }
 
   function visit(node) {
+    if (ts.isConditionalExpression(node)) {
+      let parent = node.parent
+      while (ts.isParenthesizedExpression(parent)) parent = parent.parent
+      if (ts.isConditionalExpression(parent)) report(node.getStart(source), 'Nested ternary')
+    }
     if (node.kind === ts.SyntaxKind.AnyKeyword) {
       report(node.getStart(source), 'Explicit any')
     } else if ((ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) ||
@@ -104,7 +125,7 @@ for (const file of new Set(files.map(name => path.resolve(name)))) {
   function checkTrivia(node) {
     if (ts.isToken(node)) {
       const trivia = source.text.slice(node.pos, node.getStart(source))
-      const offset = trivia.search(/\/[/\*]/)
+      const offset = trivia.search(/\/[/*]/)
       if (offset >= 0) report(node.pos + offset, 'Code comment')
       return
     }
@@ -114,4 +135,4 @@ for (const file of new Set(files.map(name => path.resolve(name)))) {
   visit(source)
   checkTrivia(source)
 }
-if (!process.exitCode) console.log('PASS', files.length, 'TypeScript files')
+if (!process.exitCode) console.log('PASS', targets.size, 'TypeScript files')

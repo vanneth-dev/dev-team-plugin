@@ -18,4 +18,4 @@ Reuse the repository's shared client layer. Where applicable use `shared/lib/api
 - `credentialApi` resolves credentials per request from trusted server configuration. Keep confidential keys behind a backend proxy.
 - `authApi` resolves the current user session per request. Follow the existing 401 refresh/logout policy, coalesce concurrent refreshes per session and avoid retry loops or unsafe write replays.
 
-Scope credentials to approved destinations. Cancel obsolete requests when supported. Never expose secret values. Verify changes with real checks and preserve the skills' Git approval gates.
+Keep client headers separate. Never send credentials to another origin via overrides or redirects. Invalidate user-scoped caches on session change. Cancel obsolete requests when supported. Never expose secret values. Verify changes with real checks and preserve the skills' Git approval gates.

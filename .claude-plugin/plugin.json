@@ -1,10 +1,11 @@
 {
   "name": "dev-team",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "license": "MIT",
   "description": "Coordinate feature planning, database, backend, frontend and QA work with approval-gated Git commits and rollback.",
   "author": {
     "name": "vanneth-dev"
   },
-  "repository": "https://github.com/vanneth-dev/dev-team-plugin"
+  "repository": "https://github.com/vanneth-dev/dev-team-plugin",
+  "icon": "./assets/icon.svg"
 }

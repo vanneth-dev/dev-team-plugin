@@ -42,44 +42,51 @@ test('memoized results skip unrelated updates and refresh on changed data', asyn
   assert.equal(document.querySelector('output').textContent, 'c')
 })
 
-test('credentialApi rotates both credentials between real requests', async t => {
+test('clients isolate headers, rotate keys and tokens, and reject redirects', async t => {
+  const { createClients } = require('./fixtures/features/api/index.ts')
   const first = { clientId: randomUUID(), clientSecret: randomUUID() }
   const second = { clientId: randomUUID(), clientSecret: randomUUID() }
-  let expected = first
+  let token = randomUUID()
+  let expected = {}
+  let requests = 0
   const server = createServer((req, res) => {
-    const matches = req.headers['x-client-id'] === expected.clientId &&
-      req.headers['x-client-secret'] === expected.clientSecret
-    if (matches) res.writeHead(204)
-    else res.writeHead(401)
+    requests++
+    if (req.url === '/redirect') {
+      res.writeHead(302, { Location: '/' })
+    } else {
+      const matches = ['authorization', 'x-client-id', 'x-client-secret', 'cookie']
+        .every(name => req.headers[name] === expected[name])
+      if (matches) res.writeHead(204)
+      else res.writeHead(401)
+    }
     res.end()
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => server.close())
   const url = 'http://127.0.0.1:' + server.address().port
-  let credentials
-  const credentialApi = {
-    setCredentials({ clientId, clientSecret }) {
-      if (!clientId || !clientSecret) throw new Error('Credentials required')
-      credentials = { clientId, clientSecret }
-    },
-    async get() {
-      const { clientId, clientSecret } = credentials
-      const response = await fetch(url, {
-        redirect: 'error',
-        headers: { 'X-Client-Id': clientId, 'X-Client-Secret': clientSecret }
-      })
-      return response.status
-    }
-  }
+  const { publicApi, credentialApi, authApi } = createClients(url, () => token)
+  assert.throws(() => credentialApi.get(), /Credentials required/)
   credentialApi.setCredentials(first)
+  assert.equal(await publicApi.get(), 204)
+  expected = { 'x-client-id': first.clientId, 'x-client-secret': first.clientSecret }
   assert.equal(await credentialApi.get(), 204)
-  expected = second
+  expected = { 'x-client-id': second.clientId, 'x-client-secret': second.clientSecret }
   assert.equal(await credentialApi.get(), 401)
   credentialApi.setCredentials(second)
   assert.equal(await credentialApi.get(), 204)
   assert.throws(() => credentialApi.setCredentials({}), /Credentials required/)
   assert.equal(await credentialApi.get(), 204)
+  expected = { authorization: 'Bearer ' + token }
+  assert.equal(await authApi.get(), 204)
+  token = randomUUID()
+  expected = { authorization: 'Bearer ' + token }
+  assert.equal(await authApi.get(), 204)
+  const before = requests
+  await assert.rejects(createClients(url + '/redirect', () => token).authApi.get(), TypeError)
+  token = ''
+  assert.throws(() => authApi.get(), /Session required/)
+  assert.equal(requests, before + 1)
 })
 
 test('a failed second write rolls back the debit and the next transfer succeeds', t => {

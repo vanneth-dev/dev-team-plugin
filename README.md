@@ -27,6 +27,6 @@ Commit and rollback require explicit approval. Preserve unrelated work. A Git re
 
 Run `agy plugin validate . --strict`, `claude plugin validate . --strict` and `claude plugin validate .claude-plugin/marketplace.json --strict`. These validate packaging. They do not execute agent tasks.
 
-Run `npm install --ignore-scripts` in a trusted development checkout, then `npm test` with Node 26.15 or later. The tests use a DOM simulation, a loopback HTTP server with random credentials, and in-memory SQLite. No live keys or services are needed.
+From a trusted source checkout with Node 26.15 or later run `npm ci --ignore-scripts`, `npm run lint`, `npm test` and `npm run build`. The build type-checks the fixture and packs a runtime archive without test files or node_modules. The tests use a DOM simulation, a loopback HTTP server with random credentials, and in-memory SQLite. No live keys or services are needed.
 
 The parent runs `node skills/feature-delivery/scripts/validate.cjs tsconfig.json src/features/search/index.ts` with the actual config and changed paths. Pass all affected files together per project. The script resolves TypeScript from its installation or a trusted `NODE_PATH`. For untrusted projects run a trusted external copy of the skill and compiler in isolation. Local node_modules can override NODE_PATH. The validator checks whole files, including existing comments. Review non-TypeScript code separately.
