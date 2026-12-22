@@ -1,49 +1,41 @@
 ---
 name: feature-delivery
-description: Multi-agent feature delivery workflow using Team Lead, Backend Dev, Frontend Dev, and QA/User Tester, ending with an approval-gated atomic Git commit for easy rollback. Use whenever building a new feature or multi-layer task.
+description: Plan, implement and verify a coding feature or multi-file change, then offer an isolated Git commit. For QA-only requests verify without editing. Use feature-rollback for undo requests.
 ---
 
-# Feature Delivery Workflow
+# Feature delivery
 
-Follow these 4 stages in order for any non-trivial feature or multi-layer task.
+The parent owns coordination and Git. Use registered role names (Claude plugin prefix `dev-team:`) when delegation is available and permitted. Otherwise perform the same steps inline. Specialists return to the parent without invoking this workflow again.
 
-## Stage 1: Plan & Contract (`dev-team-lead`)
-Invoke `dev-team-lead` with the user's goal and current repo context.
-Wait for the lead to return:
-- **Tasks**: smallest split by owner (`dev-database`, `dev-backend`, `dev-frontend`) with exact file paths (no overlapping files between parallel owners).
-- **Contract**: DB tables/relations/indexes (if any), API routes, payload/response shapes, and UI states (loading, empty, error, success).
-- **Acceptance criteria**: concrete user flows and checks `dev-qa` must verify.
+## Scope and contract
 
-If anything in the user request is ambiguous or risky, ask the user before starting Stage 2.
+- For review or QA only, go straight to verification and report without fixes or a commit offer. Handle tiny single-file changes inline with a focused check.
+- Read relevant repo rules, manifests, callers and tests once. Record initial `git status --short` and HEAD if available. Protect existing edits. Outside Git, skip Git steps and say so.
+- Have `dev-team-lead` (or the primary lead directly) map each requirement to an observable result, owner, exact paths and check. Lock applicable schema constraints, methods, paths, field types, nullability, auth, errors and UI states. Resolve material ambiguity before affected edits.
+- Share only relevant contracts, conventions, paths and checks. Use installed integrations only when needed. Never disclose secrets, install packages, deploy, push or perform destructive actions without authorization.
 
-## Stage 2: Implementation (`dev-database`, `dev-backend`, `dev-frontend`)
-- Give each specialist a clear, self-contained brief: goal, exact files they own, locked contract, repo conventions, and the narrowest check to run.
-- **Database first**: If the feature changes DB schema, relations, indexes, migrations, or heavy queries, run `dev-database` first so models/migrations/indexes are locked before backend/frontend code builds on them.
-- Run `dev-backend` and `dev-frontend` in parallel **only** when their file lists do not overlap and the API/data contract is locked. Otherwise run `dev-backend` first, then `dev-frontend`.
-- Do not modify unrelated files or refactor outside feature scope.
+## Implementation
 
-## Stage 3: QA & User Testing (`dev-qa`)
-Invoke `dev-qa` with:
-- The acceptance criteria and user flows from Stage 1.
-- The list of changed files and contracts from Stage 2.
+- Run `dev-database` first for schema, migrations, indexes or heavy queries. Confirm the resulting contract before dependent work.
+- Assign server and UI work to `dev-backend` and `dev-frontend` as needed. Parallelize only independent tasks with disjoint files and test resources. Serialize shared files, including lockfiles. Pause dependent work on contract drift and reconcile all callers.
+- Preserve repo architecture and public interfaces. Keep secrets server-side. Add focused regression tests. Owners return changed paths, deviations, checks and risks.
+- Use `try/catch` or equivalent at error boundaries. Propagate failures through managed transactions or explicitly roll back active manual transactions. Verify successful commit and a mid-transaction failure with no partial writes.
 
-`dev-qa` must:
-1. Run the narrowest relevant tests, typecheck/lint, or build.
-2. Review the diff against the contract (API <-> UI field match, validation, error handling, edge cases).
-3. Walk through user testing scenarios (happy path, invalid input, empty state, unauthorized/error state).
-4. Return **PASS** or **FAIL** with exact file/line bugs and failing commands.
+## Verification
 
-If **FAIL**: send the exact bug list back to the responsible owner (`dev-backend` or `dev-frontend`), fix, and re-run `dev-qa` (max 2 fix loops before escalating blockers to the user).
+Have `dev-qa` review the complete scoped changes including staged and new files. Match each criterion to a test or observed result. Cover success, invalid input, empty/error states and permissions where relevant. Never automate a browser unless explicitly requested. Distinguish static review from execution.
 
-## Stage 4: Review & Rollback-Ready Commit Checkpoint
-Once `dev-qa` returns **PASS**:
-1. Check `git status --short` and `git diff --stat` to confirm only feature files are modified and no secrets (`.env*`, keys, tokens) are present.
-2. Draft a clean Conventional Commit message:
-   - `feat(<scope>): <concise summary>` (or `fix(<scope>): ...`)
-   - Short body listing key changes so `git log` is easy to read and roll back.
-3. Present a short summary to the user:
-   - `Changed`: files & roles completed
-   - `Checked`: real test/build/QA results
-   - `Commit ready`: files to stage + exact commit message
-   - Ask: **"Commit this feature now for rollback history? (yes/no)"**
-4. Only after the user says yes: stage the specific feature files (`git add <files>`) and run `git commit -m "..."`. Report the commit SHA and note that `git revert <sha>` cleanly rolls back this feature.
+Run relevant repo tests, typecheck, lint and build. Reuse evidence only for identical inputs, environment and command. Recheck affected behavior after integration or fixes. Report command, result and concise sanitized evidence. Mark skipped checks `not verified` with reason.
+
+- **FAIL** for a defect or missing required evidence. Route reproducible failures to the owning specialist, including database. Recheck after fixes, at most two repair rounds. Report blockers without committing.
+- **PASS** only when required checks and criteria are verified and no blocking findings remain.
+
+## Commit checkpoint
+
+After PASS, show `git status --short`, exact proposed paths and a scoped Conventional Commit subject. Ask for explicit approval before staging or committing.
+
+1. Recheck HEAD, status and reviewed changes after approval. Stop on unexpected drift since review, mixed user edits in target files, sensitive paths/content, an active Git operation or any pre-existing staged changes (`git diff --cached --quiet` must succeed). Never clear another person's index.
+2. Stage only approved literal file paths with `git --literal-pathspecs add --` followed by individually quoted paths. Compare `git diff --cached --name-status` and the staged changes locally against the approved work. Stop on any mismatch or command error.
+3. Run `git commit -m` with the approved subject. Verify `git show --stat -1` and remaining status. Report the actual SHA and any discrepancies. A Git revert cannot restore external state.
+
+Keep the final report to outcome and paths, checks and verdict, then risks or the approval question. Omit empty fields and raw logs.

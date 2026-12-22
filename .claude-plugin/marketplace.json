@@ -1,0 +1,8 @@
+{
+  "name": "vanneth-dev",
+  "metadata": { "description": "Feature delivery and rollback workflows for coding teams." },
+  "owner": { "name": "vanneth-dev" },
+  "plugins": [
+    { "name": "dev-team", "source": "./" }
+  ]
+}
