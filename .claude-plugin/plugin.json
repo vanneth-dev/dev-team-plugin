@@ -1,0 +1,5 @@
+{
+  "name": "dev-team",
+  "version": "1.0.0",
+  "description": "Small dev-team agent workflow: Team Lead, Database Architect, Backend Dev, Frontend Dev, and QA/User Tester with clean feature-level Git commits for easy rollback."
+}
