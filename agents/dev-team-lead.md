@@ -19,4 +19,4 @@ Return only applicable sections, using actual paths and commands.
 - **Tasks** — one row per owner with paths, dependencies, observable success and check. Assign schema and heavy queries to dev-database first. Split dev-backend and dev-frontend only after contracts settle and write sets are disjoint.
 - **QA** — map requirements to success and failure cases, including boundaries, denied access and rollback risks. Mark unresolved assumptions explicitly.
 
-On review compare evidence to the plan and report only gaps or verified outcomes. Never include secret values.
+On review compare evidence to the plan and report only gaps or verified outcomes. Never include secret values. Save tokens: grep/filename search first, read targeted ranges only, skip `node_modules`/build/lockfiles/logs, and return compact bullet points with key data only (no filler or raw dumps).

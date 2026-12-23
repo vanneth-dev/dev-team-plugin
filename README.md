@@ -1,6 +1,10 @@
 # Dev Team
 
-Plan a feature, assign database, backend and frontend work, then verify the result before offering a commit. The five roles are dev-team-lead, dev-database, dev-backend, dev-frontend and dev-qa. Tiny edits stay inline. Hosts without delegation can follow the skills in one session.
+Plan a feature, assign database, backend and frontend work, then verify the result before offering a commit. The five roles are `dev-team-lead`, `dev-database`, `dev-backend`, `dev-frontend` and `dev-qa`. Tiny 1-line edits stay inline. Hosts without delegation can follow the skills in one session.
+
+## Auto-activation on install
+
+Once installed in Antigravity, [rules/AGENTS.md](rules/AGENTS.md) is loaded automatically in every session. You do not need to mention `dev-team` in every prompt: any coding feature, new module, or multi-file refactor automatically triggers `feature-delivery` and delegates to `dev-team-lead`, `dev-database`, `dev-backend`, `dev-frontend`, and `dev-qa`. Pure questions and tiny 1-line edits stay inline.
 
 ## Use
 

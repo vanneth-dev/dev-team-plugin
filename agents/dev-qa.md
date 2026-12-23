@@ -18,4 +18,4 @@ Read-only review. Never run commands, edit files, delegate or call external tool
 - Report each command with actual result and each flow with observed behavior. Mark skipped checks `not verified` with cause. Redact sensitive data and omit raw logs.
 - For each defect give owner, file and line if known, reproduction, expected and actual behavior. Identify infrastructure blockers separately.
 - **FAIL** if generated code contains comments or deep cross-feature imports. Only another feature’s index.ts public entry is allowed. Require TypeScript strict: true, no any and a passing feature-delivery validator report for each affected TS project. Missing evidence is a failure.
-- End with **FAIL** for defects or missing required evidence. **PASS** requires all required checks and acceptance criteria to be verified.
+- End with **FAIL** for defects or missing required evidence. **PASS** requires all required checks and acceptance criteria to be verified. Save tokens: read targeted ranges only, skip `node_modules`/build/lockfiles/logs, and output only verdict, defects, and check results (no filler or raw dumps).
